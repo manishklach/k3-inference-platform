@@ -14,6 +14,8 @@ def test_all_shipping_configs_validate() -> None:
 def test_world_size_is_checked(tmp_path) -> None:
     source = open("configs/dev.yaml", encoding="utf-8").read()
     bad = tmp_path / "bad.yaml"
-    bad.write_text(source.replace("expected_world_size: 1", "expected_world_size: 2"), encoding="utf-8")
+    bad.write_text(
+        source.replace("expected_world_size: 1", "expected_world_size: 2"), encoding="utf-8"
+    )
     with pytest.raises(ValidationError):
         load_config(bad)

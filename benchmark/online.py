@@ -60,7 +60,9 @@ async def one_request(
     ended = time.perf_counter()
     ttft = first_token_at - started if first_token_at else None
     decode_seconds = max(ended - (first_token_at or started), 1e-9)
-    intervals = [right - left for left, right in zip(token_times, token_times[1:])]
+    intervals = [
+        right - left for left, right in zip(token_times, token_times[1:], strict=False)
+    ]
     return Result(
         request_id=request_id,
         status=status,
@@ -99,7 +101,9 @@ async def run(args: argparse.Namespace) -> dict:
                 r.output_tokens_per_second for r in results
             ),
             "mean_ttft_seconds": statistics.fmean(ttfts) if ttfts else None,
-            "p95_ttft_seconds": sorted(ttfts)[max(0, int(len(ttfts) * 0.95) - 1)] if ttfts else None,
+            "p95_ttft_seconds": (
+                sorted(ttfts)[max(0, int(len(ttfts) * 0.95) - 1)] if ttfts else None
+            ),
             "mean_inter_token_latency_seconds": statistics.fmean(itls) if itls else None,
         },
         "results": [asdict(r) for r in results],

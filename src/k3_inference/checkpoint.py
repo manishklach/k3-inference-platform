@@ -8,7 +8,6 @@ from typing import Any
 
 from .models import CheckpointInventory, TensorRecord
 
-
 DTYPE_BYTES = {
     "BOOL": 1,
     "U8": 1,
@@ -136,7 +135,9 @@ def inspect_remote_checkpoint(repo_id: str, revision: str | None = None) -> Chec
             )
     inventory.tokenizer_present = any("tokenizer" in name for name in repo_files)
     inventory.chat_template_present = "chat_template.jinja" in repo_files
-    inventory.license_present = any(Path(name).name.upper().startswith("LICENSE") for name in repo_files)
+    inventory.license_present = any(
+        Path(name).name.upper().startswith("LICENSE") for name in repo_files
+    )
     return inventory
 
 
@@ -171,4 +172,3 @@ def validate_inventory(inventory: CheckpointInventory, profile: dict[str, Any]) 
     if profile.get("require_license", True) and not inventory.license_present:
         errors.append("license file is missing")
     return errors
-

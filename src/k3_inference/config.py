@@ -29,7 +29,7 @@ class ParallelismSettings(BaseModel):
         return self.tensor_parallel * self.data_parallel * self.pipeline_parallel
 
     @model_validator(mode="after")
-    def check_world_size(self) -> "ParallelismSettings":
+    def check_world_size(self) -> ParallelismSettings:
         if self.expected_world_size and self.world_size != self.expected_world_size:
             raise ValueError(
                 f"parallelism product is {self.world_size}, expected {self.expected_world_size}"
@@ -63,7 +63,7 @@ class GatewaySettings(BaseModel):
     tiers: list[TierSettings]
 
     @model_validator(mode="after")
-    def unique_tiers(self) -> "GatewaySettings":
+    def unique_tiers(self) -> GatewaySettings:
         names = [tier.name for tier in self.tiers]
         if len(names) != len(set(names)):
             raise ValueError("gateway tier names must be unique")
@@ -87,7 +87,7 @@ class PlatformConfig(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
     @model_validator(mode="after")
-    def hardware_covers_world(self) -> "PlatformConfig":
+    def hardware_covers_world(self) -> PlatformConfig:
         if self.hardware.count < self.parallelism.world_size:
             raise ValueError(
                 f"hardware has {self.hardware.count} accelerators but world size is "
