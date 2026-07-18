@@ -1,0 +1,65 @@
+# One K3 replica is one tightly coupled NVLink domain. The GPU operator must expose
+# the domain as a schedulable resource on one node; never spread these ranks across nodes.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: k3-engine
+  namespace: k3-inference
+spec:
+  serviceName: k3-engine
+  replicas: 1
+  selector:
+    matchLabels: {app: k3-engine}
+  template:
+    metadata:
+      labels: {app: k3-engine}
+    spec:
+      nodeSelector:
+        nvidia.com/gpu.product: NVIDIA-GB200
+        k3.nvidia.com/nvl72: "true"
+      containers:
+        - name: engine
+          image: vllm/vllm-openai@sha256:REPLACE_AFTER_RELEASE_VALIDATION
+          command: ["/opt/k3/launch-vllm.sh"]
+          env:
+            - {name: K3_CONFIG, value: /etc/k3/k3-nvl72.yaml}
+            - {name: K3_WORLD_SIZE, value: "64"}
+            - {name: NCCL_DEBUG, value: WARN}
+            - {name: NCCL_NVLS_ENABLE, value: "1"}
+          ports:
+            - {name: http, containerPort: 8000}
+          resources:
+            requests: {nvidia.com/gpu: "64"}
+            limits: {nvidia.com/gpu: "64"}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 15
+            failureThreshold: 40
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 15
+            failureThreshold: 240
+          volumeMounts:
+            - {name: model, mountPath: /models, readOnly: true}
+            - {name: shm, mountPath: /dev/shm}
+            - {name: launch, mountPath: /opt/k3, readOnly: true}
+      volumes:
+        - name: model
+          persistentVolumeClaim: {claimName: k3-weights-readonly}
+        - name: shm
+          emptyDir: {medium: Memory, sizeLimit: 128Gi}
+        - name: launch
+          configMap:
+            name: k3-launch
+            defaultMode: 0755
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: k3-engine
+  namespace: k3-inference
+spec:
+  clusterIP: None
+  selector: {app: k3-engine}
+  ports:
+    - {name: http, port: 8000, targetPort: http}

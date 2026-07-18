@@ -1,0 +1,18 @@
+groups:
+  - name: k3-inference
+    rules:
+      - alert: K3GatewayHighErrorRate
+        expr: sum(rate(k3_gateway_requests_total{status=~"5.."}[5m])) / sum(rate(k3_gateway_requests_total[5m])) > 0.01
+        for: 10m
+        labels: {severity: page}
+        annotations: {summary: "K3 gateway 5xx rate exceeds 1%"}
+      - alert: K3GatewayQueueTimeouts
+        expr: increase(k3_gateway_rejections_total{reason="queue_timeout"}[5m]) > 5
+        for: 5m
+        labels: {severity: page}
+        annotations: {summary: "K3 requests are timing out in admission queues"}
+      - alert: K3NoSuccessfulRequests
+        expr: sum(increase(k3_gateway_requests_total{status="200"}[10m])) == 0
+        for: 10m
+        labels: {severity: ticket}
+        annotations: {summary: "No successful K3 completions observed"}

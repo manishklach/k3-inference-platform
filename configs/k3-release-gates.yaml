@@ -1,0 +1,10 @@
+minimum_parameters: 2700000000000
+maximum_parameters: 2900000000000
+require_tokenizer: true
+require_chat_template: true
+require_license: true
+required_config:
+  num_experts: 896
+  num_experts_per_tok: 16
+  max_position_embeddings: 1000000
+

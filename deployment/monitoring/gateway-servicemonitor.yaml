@@ -1,0 +1,14 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: k3-gateway
+  namespace: k3-inference
+  labels:
+    release: prometheus
+spec:
+  selector:
+    matchLabels: {app: k3-gateway}
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
