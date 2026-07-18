@@ -34,7 +34,7 @@ client -> gateway -> admission tier -> vLLM engine -> model response
 
 The production candidate uses TP8 × DP8 with expert parallelism and EPLB enabled. A K3 replica is scheduled as one tightly coupled 64-GPU NVLink domain; the Kubernetes manifest deliberately prevents a normal multi-node placement from looking like a valid benchmark.
 
-See [docs/architecture.md](docs/architecture.md) for control-plane boundaries and [docs/hardware.md](docs/hardware.md) for NVL72 requirements.
+See [docs/architecture.md](docs/architecture.md) for control-plane boundaries, [docs/hardware.md](docs/hardware.md) for NVL72 requirements, and [docs/quantization.md](docs/quantization.md) for the promotion gates.
 
 ## Quickstart
 
@@ -134,6 +134,8 @@ Prometheus rules and a ServiceMonitor are in `deployment/monitoring/`. Alerts co
 - `configs/dev.yaml` — single-GPU development profile.
 - `configs/k3-nvl72.yaml` — 64-rank production candidate on a 72-GPU NVL72 domain.
 - `configs/k3-nvl72-72rank.yaml` — explicit full-rack comparison profile.
+- `configs/k3-nvl72-fp8-kv.yaml` — opt-in FP8 KV-cache experiment.
+- `configs/k3-nvl72-nvfp4.yaml` — calibrated NVFP4 weight experiment.
 - `configs/k3-release-gates.yaml` — K3 release assumptions to be replaced by official checkpoint facts.
 - `configs/synthetic-release-gates.yaml` — tiny deterministic CI artifact profile.
 

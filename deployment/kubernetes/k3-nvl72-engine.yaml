@@ -24,6 +24,9 @@ spec:
           env:
             - {name: K3_CONFIG, value: /etc/k3/k3-nvl72.yaml}
             - {name: K3_WORLD_SIZE, value: "64"}
+            - {name: K3_MODEL_PATH, value: /models/Kimi-K3}
+            - {name: K3_KV_CACHE_DTYPE, value: auto}
+            - {name: K3_QUANTIZATION, value: ""}
             - {name: NCCL_DEBUG, value: WARN}
             - {name: NCCL_NVLS_ENABLE, value: "1"}
           ports:

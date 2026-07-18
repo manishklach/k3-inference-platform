@@ -7,7 +7,13 @@ from k3_inference.config import load_config
 
 
 def test_all_shipping_configs_validate() -> None:
-    for path in ("configs/dev.yaml", "configs/k3-nvl72.yaml", "configs/k3-nvl72-72rank.yaml"):
+    for path in (
+        "configs/dev.yaml",
+        "configs/k3-nvl72.yaml",
+        "configs/k3-nvl72-72rank.yaml",
+        "configs/k3-nvl72-fp8-kv.yaml",
+        "configs/k3-nvl72-nvfp4.yaml",
+    ):
         assert load_config(path).hardware.count > 0
 
 

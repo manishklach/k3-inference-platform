@@ -8,7 +8,8 @@ data:
     #!/bin/sh
     set -eu
     test "${K3_WORLD_SIZE:-}" = "64" || { echo "K3_WORLD_SIZE must be 64" >&2; exit 2; }
-    exec vllm serve /models/Kimi-K3 \
+    MODEL_PATH="${K3_MODEL_PATH:-/models/Kimi-K3}"
+    set -- vllm serve "$MODEL_PATH" \
       --served-model-name kimi-k3 \
       --tensor-parallel-size 8 \
       --data-parallel-size 8 \
@@ -21,3 +22,10 @@ data:
       --max-num-seqs 512 \
       --gpu-memory-utilization 0.88 \
       --disable-log-requests
+    if [ "${K3_KV_CACHE_DTYPE:-auto}" != "auto" ]; then
+      set -- "$@" --kv-cache-dtype "${K3_KV_CACHE_DTYPE}"
+    fi
+    if [ -n "${K3_QUANTIZATION:-}" ]; then
+      set -- "$@" --quantization "${K3_QUANTIZATION}"
+    fi
+    exec "$@"

@@ -1,0 +1,53 @@
+model:
+  id: moonshotai/Kimi-K3
+  path: /models/Kimi-K3-nvfp4
+  served_name: kimi-k3-nvfp4
+  max_model_len: 131072
+  trust_remote_code: true
+  quantization: nvfp4
+parallelism:
+  tensor_parallel: 8
+  data_parallel: 8
+  pipeline_parallel: 1
+  expert_parallel: true
+  expert_load_balancing: true
+  expected_world_size: 64
+hardware:
+  accelerator: NVIDIA-GB200
+  count: 72
+  memory_gb: 186
+  hbm_bandwidth_tbps: 8.0
+  interconnect: NVLink-NVL72
+  reserved_memory_fraction: 0.12
+engine:
+  gpu_memory_utilization: 0.88
+  max_num_batched_tokens: 32768
+  max_num_seqs: 512
+  prefix_caching: true
+  extra_args:
+    - --disable-log-requests
+    - --kv-cache-dtype
+    - fp8_e4m3
+gateway:
+  host: 0.0.0.0
+  port: 8080
+  upstream_url: http://k3-engine:8000
+  request_timeout_seconds: 1800
+  tiers:
+    - {name: interactive, max_input_tokens: 32768, max_output_tokens: 8192, max_concurrency: 256, queue_timeout_seconds: 15}
+    - {name: extended, max_input_tokens: 131072, max_output_tokens: 16384, max_concurrency: 64, queue_timeout_seconds: 60}
+    - {name: million-context, max_input_tokens: 1000000, max_output_tokens: 32768, max_concurrency: 4, queue_timeout_seconds: 300}
+metadata:
+  environment: experiment
+  experiment: nvfp4-weights-fp8-kv
+  baseline_config: configs/k3-nvl72.yaml
+  requires_calibrated_checkpoint: true
+  assumptions:
+    k3_profile: true
+    parameters: 2800000000000
+    bits_per_weight: 4
+    weight_bytes: 1400000000000
+    checkpoint_overhead_fraction: 0.08
+    experts: 896
+    selected_experts: 16
+    context_length: 1000000

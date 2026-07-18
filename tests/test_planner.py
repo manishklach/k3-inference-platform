@@ -18,3 +18,16 @@ def test_k3_command_enables_expert_parallelism() -> None:
     assert "--enable-expert-parallel" in command
     assert "--enable-eplb" in command
     assert command[0:2] == ["vllm", "serve"]
+
+
+def test_fp8_kv_profile_is_explicit() -> None:
+    config = load_config("configs/k3-nvl72-fp8-kv.yaml")
+    command = render_vllm_command(config)
+    assert "--kv-cache-dtype" in command
+    assert command[command.index("--kv-cache-dtype") + 1] == "fp8_e4m3"
+
+
+def test_nvfp4_profile_requires_a_distinct_quantized_checkpoint() -> None:
+    config = load_config("configs/k3-nvl72-nvfp4.yaml")
+    assert config.model.quantization == "nvfp4"
+    assert config.model.path.endswith("-nvfp4")
